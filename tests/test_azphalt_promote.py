@@ -182,6 +182,28 @@ class PromotionTests(unittest.TestCase):
         self.assertEqual(result["schema"], 1)
         self.assertEqual(result["source"], "searcha2a")
 
+    def test_only_fixed_raw_feed_accepts_plain_json(self):
+        import discover
+        class PlainResponse(io.BytesIO):
+            status = 200
+            headers = {"Content-Type": "text/plain; charset=utf-8"}
+        with patch.object(discover, "require_public_https"), \
+                patch.object(discover.OPENER, "open", side_effect=lambda *a, **kw: PlainResponse(b'{"schema":1,"source":"searcha2a","listings":[]}')):
+            self.assertEqual(discover.fetch_json(CATALOG_URL)["source"], "searcha2a")
+            for url in (CARD_URL, PROOF_URL, "https://raw.githubusercontent.com/other/repo/main/card.json"):
+                with self.subTest(url=url), self.assertRaisesRegex(discover.DiscoveryError, "Non-JSON"):
+                    discover.fetch_json(url)
+            with self.assertRaisesRegex(discover.DiscoveryError, "Non-JSON"):
+                discover.fetch_json(CATALOG_URL, private_auth=("bearer", "test-secret"))
+        with patch.object(discover, "require_public_https"), \
+                patch.object(discover.OPENER, "open", return_value=PlainResponse(b"not JSON")):
+            with self.assertRaises(discover.DiscoveryError):
+                discover.fetch_json(CATALOG_URL)
+        with patch.object(discover, "require_public_https"), \
+                patch.object(discover.OPENER, "open", return_value=PlainResponse(b"{}")):
+            with self.assertRaisesRegex(discover.DiscoveryError, "Oversized"):
+                discover.fetch_json(CATALOG_URL, max_bytes=1)
+
 
 if __name__ == "__main__":
     unittest.main()

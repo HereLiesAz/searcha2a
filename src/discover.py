@@ -78,6 +78,7 @@ MAX_REGISTRY_PAGES = 5
 REGISTRY_PAGE_SIZE = 30
 MAX_REGISTRY_CARD_URLS = 150
 USER_AGENT = "SearchA2A/0.1 (+https://github.com/HereLiesAz/searcha2a)"
+AZPHALT_LISTINGS_URL = "https://raw.githubusercontent.com/HereLiesAz/searcha2a/agent-feed/site/api/v1/azphalt-listings.json"
 
 
 class DiscoveryError(Exception):
@@ -143,7 +144,11 @@ def fetch_json(url: str, token: str = "", *, max_bytes: int = MAX_DOCUMENT, priv
             if response.status != 200:
                 raise DiscoveryError(f"HTTP {response.status}")
             content_type = response.headers.get("Content-Type", "").split(";", 1)[0].lower().strip()
-            if content_type != "application/json" and not (content_type.startswith("application/") and content_type.endswith("+json")):
+            # GitHub raw serves this first-party JSON snapshot as text/plain. Never extend
+            # the exception to discovered cards, proofs, private catalogs, or other raw URLs.
+            fixed_raw_feed = (url == AZPHALT_LISTINGS_URL and content_type == "text/plain"
+                              and private_auth is None)
+            if not fixed_raw_feed and content_type != "application/json" and not (content_type.startswith("application/") and content_type.endswith("+json")):
                 raise DiscoveryError("Non-JSON response Content-Type")
             data = response.read(max_bytes + 1)
             if len(data) > max_bytes:

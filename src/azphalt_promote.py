@@ -16,10 +16,10 @@ from pathlib import Path
 import re
 from urllib.parse import urlsplit
 
-from discover import DiscoveryError, MAX_CATALOG_DOCUMENT, fetch_json, normalize_card
+from discover import AZPHALT_LISTINGS_URL, DiscoveryError, MAX_CATALOG_DOCUMENT, fetch_json, normalize_card
 from verify_agent import verify_publisher
 
-CATALOG_URL = "https://raw.githubusercontent.com/HereLiesAz/searcha2a/agent-feed/site/api/v1/azphalt-listings.json"
+CATALOG_URL = AZPHALT_LISTINGS_URL
 BOT_AUTHOR = "Azphalt automated A2A publisher-verification"
 PREFIX = "org.azphalt.a2a."
 MAX_LEADS = 150
