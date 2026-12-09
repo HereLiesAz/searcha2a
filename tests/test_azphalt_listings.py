@@ -116,7 +116,8 @@ class ListingsTests(unittest.TestCase):
                                     "checked_at": "2026-11-12T21:10:25Z", "expires_at": "2026-11-19T21:10:25Z",
                                     "computed_at": "2026-11-13T00:00:00Z", "summary": "ignored text"},
             "access": {"keyless": "no", "observed_challenge": "401"}}}
-        entry = module.build_listings({"results": [self._card()]}, evidence=evidence)["listings"][0]
+        entry = module.build_listings({"results": [self._card()]}, evidence=evidence,
+                                      now="2026-11-13T00:00:00Z")["listings"][0]
         self.assertEqual(entry["verification"], "card_read_only")
         self.assertEqual(entry["verification_detail"], {
             "level": 2, "level_name": "endpoint_reachable", "reviewed": False,
